@@ -27,7 +27,10 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install Android platform
-        run: sdkmanager "platforms;android-37"
+        run: |
+          sdkmanager "platforms;android-37.0"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
 
       - name: Extract project
         run: unzip -q PixelPlayerOSS-Spotify-CI.zip
