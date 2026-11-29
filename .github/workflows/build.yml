@@ -48,6 +48,12 @@ jobs:
           cp AndroidManifest.xml PixelPlayerOSS-main/app/src/main/AndroidManifest.xml
           cp SPOTIFY_INTEGRATION_STATUS.md PixelPlayerOSS-main/SPOTIFY_INTEGRATION_STATUS.md
 
+      - name: Fix Spotify search limit (dev mode max is 10)
+        run: |
+          F=PixelPlayerOSS-main/app/src/main/java/com/lostf1sh/pixelplayeross/data/spotify/SpotifyApi.kt
+          sed -i 's/limit=12/limit=10/' "$F"
+          grep -n "search?q" "$F"
+
       - name: Build APK
         working-directory: PixelPlayerOSS-main
         run: |
