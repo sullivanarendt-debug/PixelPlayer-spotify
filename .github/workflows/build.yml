@@ -23,10 +23,10 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android platform
-        run: sdkmanager "platform-tools" "platforms;android-37"
+        run: sdkmanager "platforms;android-37"
 
       - name: Extract full project
         run: unzip -q PixelPlayerOSS-Spotify-CI.zip
