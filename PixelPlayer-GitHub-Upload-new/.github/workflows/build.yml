@@ -22,22 +22,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Android platform
-        run: |
-          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
-          echo "Using $SDKM"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platform-tools" || true
-          if "$SDKM" "platforms;android-37.0"; then
-            echo "Installed platforms;android-37.0"
-          elif "$SDKM" "platforms;android-37"; then
-            echo "Installed platforms;android-37"
-          else
-            echo "Could not install API 37. Available platforms:"
-            "$SDKM" --list | grep "platforms;" || true
-            exit 1
-          fi
+        run: sdkmanager "platform-tools" "platforms;android-37"
 
       - name: Extract full project
         run: unzip -q PixelPlayerOSS-Spotify-CI.zip
@@ -45,14 +34,8 @@ jobs:
       - name: Apply Spotify redirect fix
         run: |
           cp build.gradle.kts PixelPlayerOSS-main/app/build.gradle.kts
-          cp AndroidManifest.xml PixelPlayerOSS-main/app/src/main/AndroidManifest.xml
+          cp src/main/AndroidManifest.xml PixelPlayerOSS-main/app/src/main/AndroidManifest.xml
           cp SPOTIFY_INTEGRATION_STATUS.md PixelPlayerOSS-main/SPOTIFY_INTEGRATION_STATUS.md
-
-      - name: Fix Spotify search limit (dev mode max is 10)
-        run: |
-          F=PixelPlayerOSS-main/app/src/main/java/com/lostf1sh/pixelplayeross/data/spotify/SpotifyApi.kt
-          sed -i 's/limit=12/limit=10/' "$F"
-          grep -n "search?q" "$F"
 
       - name: Build APK
         working-directory: PixelPlayerOSS-main
