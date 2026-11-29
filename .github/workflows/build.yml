@@ -1,0 +1,51 @@
+name: Build PixelPlayer APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platform-tools" "platforms;android-37"
+
+      - name: Extract full project
+        run: unzip -q PixelPlayerOSS-Spotify-CI.zip
+
+      - name: Apply Spotify redirect fix
+        run: |
+          cp build.gradle.kts PixelPlayerOSS-main/app/build.gradle.kts
+          cp AndroidManifest.xml PixelPlayerOSS-main/app/src/main/AndroidManifest.xml
+          cp SPOTIFY_INTEGRATION_STATUS.md PixelPlayerOSS-main/SPOTIFY_INTEGRATION_STATUS.md
+
+      - name: Build APK
+        working-directory: PixelPlayerOSS-main
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug -Ppixelplayer.enableAbiSplits=false
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelPlayer-APK
+          path: PixelPlayerOSS-main/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
