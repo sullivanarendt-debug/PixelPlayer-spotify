@@ -28,7 +28,16 @@ jobs:
           SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
           echo "Using $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platform-tools" "platforms;android-37"
+          "$SDKM" "platform-tools" || true
+          if "$SDKM" "platforms;android-37.0"; then
+            echo "Installed platforms;android-37.0"
+          elif "$SDKM" "platforms;android-37"; then
+            echo "Installed platforms;android-37"
+          else
+            echo "Could not install API 37. Available platforms:"
+            "$SDKM" --list | grep "platforms;" || true
+            exit 1
+          fi
 
       - name: Extract full project
         run: unzip -q PixelPlayerOSS-Spotify-CI.zip
