@@ -22,11 +22,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform
-        run: sdkmanager "platform-tools" "platforms;android-37"
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37"
 
       - name: Extract full project
         run: unzip -q PixelPlayerOSS-Spotify-CI.zip
